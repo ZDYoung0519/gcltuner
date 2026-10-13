@@ -57,8 +57,7 @@ class LayerWiseProjectors(nn.Module):
         expert_weights = self.expert_weights
         active_experts = torch.nonzero(expert_weights).squeeze(-1)
         for i in active_experts.tolist():
-            result += self.projector_pool[i](x)
-        
+            result += self.projector_pool[i](x) * expert_weights[i]
         if self.use_shared_expert:
             result += self.shared_expert(x)
         return result
