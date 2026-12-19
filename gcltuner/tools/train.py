@@ -151,6 +151,7 @@ def main():
 
     # load config
     cfg = Config.fromfile(args.config)
+    print(cfg)
     set_model_resource(cfg)
 
     if args.cfg_options is not None:
@@ -195,7 +196,7 @@ def main():
             device_map = None
         else:
             # Data Parallel
-            device_map = {"": int(os.environ.get("LOCAL_RANK", args.local_rank))}
+            device_map = {"1": int(os.environ.get("LOCAL_RANK", args.local_rank))}
         # build training_args
         training_args = BUILDER.build(cfg.training_args)
         # build model
@@ -281,7 +282,7 @@ def main():
             cfg.work_dir = osp.join(
                 "./work_dirs", osp.splitext(osp.basename(args.config))[0]
             )
-        
+
         # set exp_name for swanlab visualizer
         cfg.visualizer.vis_backends[0].init_kwargs.experiment_name = cfg.work_dir.replace("work_dirs/", "")
 
@@ -377,13 +378,13 @@ def main():
                 optim_wrapper = dict(
                     type="DeepSpeedOptimWrapper", optimizer=cfg.optim_wrapper.optimizer
                 )
-                
+
                 # modify here, add paramwise_cfg when using deepspeed
                 if hasattr(cfg.optim_wrapper, 'paramwise_cfg'):
                     optim_wrapper['paramwise_cfg'] = cfg.optim_wrapper.paramwise_cfg
                 cfg.__setitem__("optim_wrapper", optim_wrapper)
                 cfg.runner_type = "FlexibleRunner"
-                    
+
         # resume is determined in this priority: resume from > auto_resume
         if args.resume is not None:
             cfg.resume = True
@@ -404,5 +405,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-

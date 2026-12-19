@@ -24,9 +24,6 @@ This repository is built to achieve Generalized Continual Learning of Multimodal
 The implementation for paper "EvoAlign: Modeling Cross-Modal Alignment Evolution for Continual Visual Instruction" is included.
 
 
-
-
-
 ## 🔥 News
 - [2026/07/12] [EvoAlign]() is released.
 - [2026/06/25] [GCLTUner](https://github.com/zdyoung0519/gcltuner) is released.
@@ -142,7 +139,7 @@ work_dirs/ucit_vicuna_v15_7b/lora/eval/task${i}/task${j}
 work_dirs/ucit_vicuna_v15_7b/lora/eval/metric_matrix.csv
 ```
 
-#### 3.2 Train And Evaluate Scripts for different methods
+#### 3.2 Train And Evaluate with Single-line Command
 
 LoRA:
 ```
@@ -158,6 +155,8 @@ bash ./projects/aligncl/experiments/ucit_vicuna_v15_7b/run_all.sh
 bash ./projects/aligncl/experiments/ucit_llava_v15_7b_pret/run_all.sh
 bash ./projects/aligncl/experiments/ucit_llava_v15_7b_inst/run_all.sh
 ```
+## Leadboard
+
 
 
 ## 🤝 Acknowledgement

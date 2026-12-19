@@ -3,15 +3,6 @@ from torch import nn
 from transformers.activations import ACT2FN
 
 
-
-class ITAAProjector(nn.Module):
-    def __init__(self, visual_hidden_size, llm_hidden_size):
-        super().__init__()
-
-    def gradient_checkpointing_disable(self):
-        pass
-
-
 class LayerWiseProjectors(nn.Module):
     def __init__(self,
             visual_hidden_size, 

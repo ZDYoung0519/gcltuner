@@ -38,7 +38,7 @@ from mmengine.config import read_base
 with read_base():
     from .....gcltuner.data import (
         clip_vit_large_p14_336,
-        vicuna_v15_7b, 
+        vicuna_v15_7b,
         data_root_ucit,
         data_root_ucit_offline,
         image_folder_ucit
@@ -389,7 +389,7 @@ env_cfg = dict(
 from mmengine.visualization import Visualizer
 from swanlab.integration.mmengine import SwanlabVisBackend
 visualizer = dict(
-    type=Visualizer, 
+    type=Visualizer,
     vis_backends=[
         dict(type=SwanlabVisBackend, init_kwargs=dict(project='gcltuner'))]
 )
