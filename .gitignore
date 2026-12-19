@@ -138,3 +138,6 @@ notebooks
 
 projects/_*
 projects/*/experiments/_*
+
+# Local backup of method implementations
+/_projects/
