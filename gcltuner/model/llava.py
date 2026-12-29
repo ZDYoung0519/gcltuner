@@ -7,6 +7,7 @@ from mmengine.dist import get_rank
 from xtuner.model.llava import LLaVAModel as XTunerLLaVAModel, guess_load_checkpoint
 from xtuner.model.utils import prepare_inputs_labels_for_multimodal
 from xtuner.tools.utils import get_stop_criteria
+from .mixins import ContinualLearningMixin
 
 
 def get_peft_model_state_dict(model, state_dict=None, adapter_name="default"):
@@ -48,7 +49,7 @@ def get_peft_model_state_dict(model, state_dict=None, adapter_name="default"):
     return to_return
 
 
-class LLaVAModel(XTunerLLaVAModel):
+class LLaVAModel(ContinualLearningMixin, XTunerLLaVAModel):
     def __init__(
         self,
         llm,

@@ -16,6 +16,7 @@ from mmengine.utils import digit_version
 from peft import get_peft_model, prepare_model_for_kbit_training
 from transformers import TrainingArguments
 
+from gcltuner.tools.task_order import resolve_task_order
 from xtuner.configs import cfgs_name_path
 from xtuner.dataset.collate_fns import default_collate_fn
 from xtuner.model.modules import dispatch_modules
@@ -33,7 +34,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description="Train LLM")
     parser.add_argument("config", help="config file name or path.")
     parser.add_argument("--work-dir", help="the dir to save logs and models")
-    parser.add_argument("--cur-task", default=0, type=int, help='task identity')
+    parser.add_argument("--cur-task", default=0, type=int, help='zero-based stage in task_orders')
     parser.add_argument(
         "--deepspeed",
         type=str,
@@ -163,10 +164,11 @@ def main():
 
     check_cfg(cfg, args)
 
-    ############################################
-    # Only build datasets that are to train on #
-    ############################################
-    cfg.train_dataset = cfg.train_dataset[args.cur_task]
+    # Checkpoints and experts follow stages, datasets follow task_orders.
+    order = resolve_task_order(cfg, args.cur_task)
+    dataset_id = order[args.cur_task]
+    print(f"Task order {order}, training stage {args.cur_task}, dataset {dataset_id}")
+    cfg.train_dataset = cfg.train_dataset[dataset_id]
     cfg.train_dataloader['dataset'] = cfg.train_dataset
 
     if cfg.get("framework", "mmengine").lower() == "huggingface":

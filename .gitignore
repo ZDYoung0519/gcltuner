@@ -141,3 +141,5 @@ projects/*/experiments/_*
 
 # Local backup of method implementations
 /_projects/
+
+AGENTS.md

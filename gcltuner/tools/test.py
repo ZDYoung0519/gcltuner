@@ -8,6 +8,7 @@ from mmengine.config import Config, DictAction
 from mmengine.registry import RUNNERS
 from mmengine.runner import Runner
 
+from gcltuner.tools.task_order import resolve_task_order
 from xtuner.configs import cfgs_name_path
 from xtuner.model.utils import guess_load_checkpoint
 from xtuner.registry import MAP_FUNC
@@ -18,7 +19,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description="Test model")
     parser.add_argument("config", help="config file name or path.")
     parser.add_argument("--checkpoint", default=None, help="checkpoint file")
-    parser.add_argument("--cur-task", default=0, type=int, help='task identity')
+    parser.add_argument("--cur-task", default=0, type=int, help='zero-based stage in task_orders')
     parser.add_argument("--eval-only-cur-task", action='store_true')
     parser.add_argument(
         "--work-dir",
@@ -93,11 +94,14 @@ def main():
             "./work_dirs", osp.splitext(osp.basename(args.config))[0]
         )
 
-    # cfg.test_dataloader['dataset']['datasets'] = cfg.test_dataset[args.cur_task:(args.cur_task+1)]
-    if not args.eval_only_cur_task:
-        cfg.test_dataloader['dataset']['datasets'] = cfg.test_dataset[:(args.cur_task+1)]
-    else:
-        cfg.test_dataloader['dataset']['datasets'] = [cfg.test_dataset[args.cur_task]]
+    order = resolve_task_order(cfg, args.cur_task)
+    eval_ids = order[:args.cur_task + 1]
+    if args.eval_only_cur_task:
+        eval_ids = [order[args.cur_task]]
+    print(f"Task order {order}, testing stage {args.cur_task}, datasets {eval_ids}")
+    cfg.test_dataloader["dataset"]["datasets"] = [
+        cfg.test_dataset[i] for i in eval_ids
+    ]
     cfg.visualizer = None
 
     # build the runner from config
