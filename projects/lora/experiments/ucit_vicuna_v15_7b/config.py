@@ -68,7 +68,7 @@ SYSTEM = ""
 sample_ratio = 1
 
 # Scheduler & Optimizer
-batch_size = 16  # per_device
+batch_size = 8  # per_device
 accumulative_counts = 1
 dataloader_num_workers = 4
 max_epochs = 1

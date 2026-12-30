@@ -1,11 +1,12 @@
 import logging
 from collections import OrderedDict
+from peft import get_peft_model
 from transformers import GenerationConfig
 from mmengine import print_log
 from mmengine.dist import get_rank
 
 from xtuner.model.llava import LLaVAModel as XTunerLLaVAModel, guess_load_checkpoint
-from xtuner.model.utils import prepare_inputs_labels_for_multimodal
+from xtuner.model.utils import find_all_linear_names, prepare_inputs_labels_for_multimodal
 from xtuner.tools.utils import get_stop_criteria
 from .mixins import ContinualLearningMixin
 
@@ -79,6 +80,20 @@ class LLaVAModel(ContinualLearningMixin, XTunerLLaVAModel):
         )
         self.load_checkpoint(pretrained_pth)
     
+    def _prepare_llm_for_lora(self, lora_config, use_activation_checkpointing=True):
+        if getattr(self.llm, "is_loaded_in_4bit", False) or getattr(
+            self.llm, "is_loaded_in_8bit", False
+        ):
+            return super()._prepare_llm_for_lora(lora_config, use_activation_checkpointing)
+
+        # PEFT 0.4 k-bit preparation upcasts the entire non-quantized backbone.
+        # Keep its loaded dtype when MMEngine moves the model to the GPU.
+        lora_config = self._parse_lora_config(lora_config)
+        self.llm.requires_grad_(False)
+        if lora_config.target_modules is None:
+            lora_config.target_modules = find_all_linear_names(self.llm)
+        self.llm = get_peft_model(self.llm, lora_config)
+
     def log_trainable_parameters(self):
         rank = get_rank()
         if rank == 0:

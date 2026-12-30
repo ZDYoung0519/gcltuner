@@ -85,7 +85,8 @@ def main():
     overall["MeanFinetuneAccuracy"] = np.mean(np.diag(matrix))
     overall["MeanFinalAccuracy"] = np.mean(matrix[-1])
     overall["MeanAverageAccuracy"] = np.mean(mean_avg_acc)
-    overall["BackwardTransfer"] = np.mean(bwt)
+    # The last task has no later training stage to measure transfer from.
+    overall["BackwardTransfer"] = np.mean(bwt[:-1]) if n > 1 else np.nan
     df.loc["overall"] = overall
 
     print(df)
